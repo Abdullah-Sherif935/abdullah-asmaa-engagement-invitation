@@ -235,7 +235,7 @@
     if (origin && origin !== 'null' && /^https?:\/\//i.test(origin)) {
       return `${origin}${pathname}`;
     }
-    return 'https://abdullah-asmaa-engagement-invitation.vercel.app/';
+    return 'https://abdullah-asmaa-invitation.vercel.app/';
   }
 
   function getFullShareMessage() {
