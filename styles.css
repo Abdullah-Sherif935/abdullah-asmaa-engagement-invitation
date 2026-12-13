@@ -319,7 +319,7 @@ body {
   animation: auraBreathe 6s ease-in-out infinite;
 }
 
-.invitation-frame > * {
+.invitation-frame > :not(.corner-star):not(.audio-toggle) {
   position: relative;
   z-index: 1;
 }
