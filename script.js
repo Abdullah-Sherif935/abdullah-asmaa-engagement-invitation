@@ -8,21 +8,19 @@
   const EVENT_TIMEZONE = 'Africa/Cairo';
   const EVENT_LOCAL = {
     year: 2027,
-    month: 1, // January (1-12)
+    month: 1,
     day: 29,
-    hour: 19, // 7:00 PM
+    hour: 19,
     minute: 0,
     second: 0,
   };
-  const EVENT_DURATION_MS = 6 * 60 * 60 * 1000; // 6 hours celebratory window
-  const MAPS_URL = 'https://maps.app.goo.gl/w9ZxVBVxqwxP6vrG6';
+  const EVENT_DURATION_MS = 6 * 60 * 60 * 1000;
   const SHARE_TEXT =
     'يسعدنا دعوتكم لمشاركتنا فرحتنا بحفل شبكة عبدالله وأسماء يوم الجمعة 29 يناير 2027 الساعة 7 مساءً.';
 
   /**
-   * Computes the exact UTC timestamp (in ms) corresponding to a wall-clock
-   * date/time in an IANA timezone (e.g., Africa/Cairo), independent of the
-   * visitor's own device timezone or DST rules.
+   * Computes exact UTC timestamp (ms) for a wall-clock datetime in Africa/Cairo,
+   * independent of the visitor's own device timezone or DST settings.
    */
   function getZonedTimeUtcMs(local, timeZone) {
     const fallbackUtcMs = Date.parse('2027-01-29T19:00:00+02:00');
@@ -47,7 +45,6 @@
         local.second
       );
 
-      // Iteratively refine UTC instant so its wall-clock in Africa/Cairo matches EVENT_LOCAL exactly.
       let guessMs = desiredUtcApprox;
       for (let i = 0; i < 3; i += 1) {
         const parts = formatter.formatToParts(new Date(guessMs));
@@ -78,22 +75,12 @@
 
   const TARGET_UTC_MS = getZonedTimeUtcMs(EVENT_LOCAL, EVENT_TIMEZONE);
 
-  /* ========================================================================
-     Arabic Pluralization Helpers for Countdown Units
-     ======================================================================== */
-  function arabicUnitLabel(value, singular, dual, plural3To10) {
-    if (value === 1) return singular;
-    if (value === 2) return dual;
-    if (value >= 3 && value <= 10) return plural3To10;
-    return singular;
-  }
-
   function padTwo(num) {
     return String(num).padStart(2, '0');
   }
 
   /* ========================================================================
-     Live Real-Time Countdown
+     DOM References
      ======================================================================== */
   const els = {
     grid: document.getElementById('countdownGrid'),
@@ -104,48 +91,22 @@
     hours: document.getElementById('cd-hours'),
     minutes: document.getElementById('cd-minutes'),
     seconds: document.getElementById('cd-seconds'),
-    daysLabel: document.getElementById('cd-days-label'),
-    hoursLabel: document.getElementById('cd-hours-label'),
-    minutesLabel: document.getElementById('cd-minutes-label'),
-    secondsLabel: document.getElementById('cd-seconds-label'),
-    cairoClockNote: document.getElementById('cairoClockNote'),
+    shareBtn: document.getElementById('shareInvitationBtn'),
+    shareModal: document.getElementById('shareModal'),
+    closeShareModalBtn: document.getElementById('closeShareModalBtn'),
     whatsappShareLink: document.getElementById('whatsappShareLink'),
-    nativeShareBtn: document.getElementById('nativeShareBtn'),
     copyLinkBtn: document.getElementById('copyLinkBtn'),
     copyLinkLabel: document.getElementById('copyLinkLabel'),
-    addToCalendarBtn: document.getElementById('addToCalendarBtn'),
     toast: document.getElementById('toast'),
   };
 
-  function formatCairoNow() {
-    try {
-      return new Intl.DateTimeFormat('ar-EG', {
-        timeZone: EVENT_TIMEZONE,
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-      }).format(new Date());
-    } catch {
-      return '';
-    }
-  }
-
+  /* ========================================================================
+     Live Real-Time Countdown
+     ======================================================================== */
   let countdownIntervalId = null;
 
   function updateCountdown() {
-    const nowMs = Date.now();
-    const diffMs = TARGET_UTC_MS - nowMs;
-
-    if (els.cairoClockNote) {
-      const cairoNow = formatCairoNow();
-      if (cairoNow) {
-        els.cairoClockNote.textContent = `الوقت الحالي في القاهرة: ${cairoNow}`;
-      }
-    }
+    const diffMs = TARGET_UTC_MS - Date.now();
 
     if (diffMs <= 0) {
       if (els.grid) els.grid.hidden = true;
@@ -165,7 +126,7 @@
         }
         if (els.startedDesc) {
           els.startedDesc.textContent =
-            'بدأ حفل شبكة عبدالله وأسماء الآن — أهلاً ومرحباً بكم جميعاً لتشاركونا أجمل اللحظات.';
+            'بدأ حفل شبكة عبدالله وأسماء الآن — أهلاً بكم لتكتمل فرحتنا بحضوركم.';
         }
       }
 
@@ -186,17 +147,11 @@
     if (els.hours) els.hours.textContent = padTwo(hours);
     if (els.minutes) els.minutes.textContent = padTwo(minutes);
     if (els.seconds) els.seconds.textContent = padTwo(seconds);
-
-    if (els.daysLabel) els.daysLabel.textContent = arabicUnitLabel(days, 'يوم', 'يومان', 'أيام');
-    if (els.hoursLabel) els.hoursLabel.textContent = arabicUnitLabel(hours, 'ساعة', 'ساعتان', 'ساعات');
-    if (els.minutesLabel) els.minutesLabel.textContent = arabicUnitLabel(minutes, 'دقيقة', 'دقيقتان', 'دقائق');
-    if (els.secondsLabel) els.secondsLabel.textContent = arabicUnitLabel(seconds, 'ثانية', 'ثانيتان', 'ثوانٍ');
   }
 
   updateCountdown();
   countdownIntervalId = window.setInterval(updateCountdown, 1000);
 
-  // Refresh immediately when visitor returns to the tab
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       updateCountdown();
@@ -223,12 +178,12 @@
         if (!els.toast.classList.contains('is-visible')) {
           els.toast.hidden = true;
         }
-      }, 260);
+      }, 240);
     }, 3200);
   }
 
   /* ========================================================================
-     Sharing (WhatsApp + Web Share API + Reliable Clipboard Fallback)
+     Share Action (Web Share API + WhatsApp & Clipboard Fallback Sheet)
      ======================================================================== */
   function getInvitationUrl() {
     const { origin, pathname } = window.location;
@@ -242,10 +197,8 @@
     return `${SHARE_TEXT}\n${getInvitationUrl()}`;
   }
 
-  // Keep WhatsApp anchor synced with live production URL
   if (els.whatsappShareLink) {
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(getFullShareMessage())}`;
-    els.whatsappShareLink.href = waUrl;
+    els.whatsappShareLink.href = `https://wa.me/?text=${encodeURIComponent(getFullShareMessage())}`;
   }
 
   async function copyTextToClipboard(text) {
@@ -254,7 +207,7 @@
         await navigator.clipboard.writeText(text);
         return true;
       } catch {
-        // Fall through to legacy textarea fallback
+        // Fallback below
       }
     }
 
@@ -276,138 +229,86 @@
     }
   }
 
-  async function handleCopyFallback(copyOnlyUrl = false) {
-    const payload = copyOnlyUrl ? getInvitationUrl() : getFullShareMessage();
-    const ok = await copyTextToClipboard(payload);
-
-    if (ok) {
-      showToast(
-        copyOnlyUrl
-          ? 'تم نسخ رابط الدعوة بنجاح!'
-          : 'تم نسخ رسالة ورابط الدعوة بنجاح!'
-      );
-      if (els.copyLinkLabel) {
-        const originalText = 'نسخ رابط الدعوة';
-        els.copyLinkLabel.textContent = 'تم النسخ ✓';
-        window.setTimeout(() => {
-          els.copyLinkLabel.textContent = originalText;
-        }, 2500);
-      }
-    } else {
-      showToast('تعذر النسخ التلقائي — يرجى نسخ الرابط من شريط العنوان.');
-    }
+  function openShareModal() {
+    if (!els.shareModal) return;
+    els.shareModal.hidden = false;
   }
 
-  if (els.nativeShareBtn) {
-    els.nativeShareBtn.addEventListener('click', async () => {
+  function closeShareModal() {
+    if (!els.shareModal) return;
+    els.shareModal.hidden = true;
+  }
+
+  if (els.shareBtn) {
+    els.shareBtn.addEventListener('click', async () => {
       const url = getInvitationUrl();
-      if (typeof navigator.share === 'function') {
+      const isTouchMobile =
+        window.matchMedia('(pointer: coarse)').matches ||
+        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      // Use native Web Share sheet immediately on mobile/supported devices
+      if (isTouchMobile && typeof navigator.share === 'function') {
         try {
           await navigator.share({
-            title: 'دعوة حفل شبكة عبدالله وأسماء',
+            title: 'دعوة فرح — عبدالله وأسماء',
             text: SHARE_TEXT,
             url,
           });
           showToast('تمت مشاركة الدعوة بنجاح!');
           return;
         } catch (err) {
-          if (err && err.name === 'AbortError') {
-            return; // Visitor cancelled native share sheet
-          }
-          // Fall through to clipboard fallback on non-abort error
+          if (err && err.name === 'AbortError') return;
         }
       }
 
-      await handleCopyFallback(false);
+      // On desktop or if Web Share API is unavailable, copy URL + open WhatsApp/Copy share sheet
+      const copied = await copyTextToClipboard(getFullShareMessage());
+      openShareModal();
+      if (copied) {
+        showToast('تم نسخ رابط ورسالة الدعوة بنجاح!');
+      }
     });
   }
 
   if (els.copyLinkBtn) {
     els.copyLinkBtn.addEventListener('click', async () => {
-      await handleCopyFallback(true);
+      const ok = await copyTextToClipboard(getInvitationUrl());
+      if (ok) {
+        showToast('تم نسخ رابط الدعوة بنجاح!');
+        if (els.copyLinkLabel) {
+          els.copyLinkLabel.textContent = 'تم النسخ ✓';
+          window.setTimeout(() => {
+            els.copyLinkLabel.textContent = 'نسخ رابط الدعوة';
+          }, 2200);
+        }
+      } else {
+        showToast('تعذر النسخ التلقائي — يرجى نسخ الرابط من شريط العنوان.');
+      }
     });
   }
 
-  /* ========================================================================
-     Save Event to Calendar (.ics Download)
-     ======================================================================== */
-  function formatIcsUtc(ms) {
-    const d = new Date(ms);
-    const yyyy = d.getUTCFullYear();
-    const mm = padTwo(d.getUTCMonth() + 1);
-    const dd = padTwo(d.getUTCDate());
-    const hh = padTwo(d.getUTCHours());
-    const mi = padTwo(d.getUTCMinutes());
-    const ss = padTwo(d.getUTCSeconds());
-    return `${yyyy}${mm}${dd}T${hh}${mi}${ss}Z`;
+  if (els.closeShareModalBtn) {
+    els.closeShareModalBtn.addEventListener('click', closeShareModal);
   }
 
-  if (els.addToCalendarBtn) {
-    els.addToCalendarBtn.addEventListener('click', () => {
-      const startUtc = formatIcsUtc(TARGET_UTC_MS);
-      const endUtc = formatIcsUtc(TARGET_UTC_MS + 4 * 60 * 60 * 1000);
-      const stampUtc = formatIcsUtc(Date.now());
-      const invitationUrl = getInvitationUrl();
-
-      const icsContent = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Abdullah & Asmaa//Engagement Invitation//AR',
-        'CALSCALE:GREGORIAN',
-        'METHOD:PUBLISH',
-        'BEGIN:VEVENT',
-        `UID:abdullah-asmaa-engagement-20270129@invitation`,
-        `DTSTAMP:${stampUtc}`,
-        `DTSTART:${startUtc}`,
-        `DTEND:${endUtc}`,
-        'SUMMARY:حفل شبكة عبدالله وأسماء',
-        `DESCRIPTION:${SHARE_TEXT}\\nموقع القاعة: ${MAPS_URL}\\nرابط الدعوة: ${invitationUrl}`,
-        `LOCATION:${MAPS_URL}`,
-        `URL:${invitationUrl}`,
-        'END:VEVENT',
-        'END:VCALENDAR',
-      ].join('\r\n');
-
-      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-      const blobUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = blobUrl;
-      link.download = 'abdullah-asmaa-engagement.ics';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-
-      showToast('تم تحميل ملف التقويم لحفظ الموعد!');
+  if (els.shareModal) {
+    els.shareModal.addEventListener('click', (event) => {
+      if (event.target && event.target.dataset && event.target.dataset.closeModal === 'true') {
+        closeShareModal();
+      }
     });
   }
 
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && els.shareModal && !els.shareModal.hidden) {
+      closeShareModal();
+    }
+  });
+
   /* ========================================================================
-     Subtle Scroll Reveal
+     Subtle Ambient Gold Dust Particles (Disabled if Reduced Motion)
      ======================================================================== */
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('js-enhanced');
-    const sections = document.querySelectorAll('.section-reveal');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-inview');
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-  }
-
-  /* ========================================================================
-     Lightweight Luxury Gold Ambient Particles (Canvas)
-     ======================================================================== */
   const canvas = document.getElementById('goldParticles');
   if (canvas && !prefersReducedMotion) {
     const ctx = canvas.getContext('2d');
@@ -425,14 +326,14 @@
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = width < 600 ? 22 : 38;
+        const count = width < 600 ? 16 : 26;
         particles = Array.from({ length: count }, () => ({
           x: Math.random() * width,
           y: Math.random() * height,
-          r: Math.random() * 1.6 + 0.5,
-          vx: (Math.random() - 0.5) * 0.16,
-          vy: -(Math.random() * 0.25 + 0.08),
-          alpha: Math.random() * 0.5 + 0.15,
+          r: Math.random() * 1.4 + 0.4,
+          vx: (Math.random() - 0.5) * 0.14,
+          vy: -(Math.random() * 0.2 + 0.06),
+          alpha: Math.random() * 0.42 + 0.12,
           phase: Math.random() * Math.PI * 2,
         }));
       }
@@ -454,7 +355,7 @@
           const twinkle = p.alpha * (0.65 + 0.35 * Math.sin(p.phase));
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(235, 200, 102, ${twinkle.toFixed(3)})`;
+          ctx.fillStyle = `rgba(232, 200, 120, ${twinkle.toFixed(3)})`;
           ctx.fill();
         }
         rafId = window.requestAnimationFrame(drawParticles);
@@ -463,10 +364,10 @@
       resizeCanvas();
       drawParticles();
 
-      let resizeTimeout = null;
+      let resizeTimer = null;
       window.addEventListener('resize', () => {
-        if (resizeTimeout) window.clearTimeout(resizeTimeout);
-        resizeTimeout = window.setTimeout(resizeCanvas, 200);
+        if (resizeTimer) window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(resizeCanvas, 200);
       });
 
       document.addEventListener('visibilitychange', () => {
