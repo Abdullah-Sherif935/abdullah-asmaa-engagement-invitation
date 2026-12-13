@@ -143,10 +143,20 @@
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
 
-    if (els.days) els.days.textContent = String(days);
-    if (els.hours) els.hours.textContent = padTwo(hours);
-    if (els.minutes) els.minutes.textContent = padTwo(minutes);
-    if (els.seconds) els.seconds.textContent = padTwo(seconds);
+    function setDigit(el, value) {
+      if (!el) return;
+      if (el.textContent !== value) {
+        el.textContent = value;
+        el.classList.remove('is-ticking');
+        void el.offsetWidth;
+        el.classList.add('is-ticking');
+      }
+    }
+
+    setDigit(els.days, String(days));
+    setDigit(els.hours, padTwo(hours));
+    setDigit(els.minutes, padTwo(minutes));
+    setDigit(els.seconds, padTwo(seconds));
   }
 
   updateCountdown();
@@ -250,7 +260,7 @@
       if (isTouchMobile && typeof navigator.share === 'function') {
         try {
           await navigator.share({
-            title: 'دعوة فرح — عبدالله وأسماء',
+            title: 'دعوة خطوبة — عبدالله وأسماء',
             text: SHARE_TEXT,
             url,
           });
@@ -353,9 +363,13 @@
           if (p.x > width + 8) p.x = -8;
 
           const twinkle = p.alpha * (0.65 + 0.35 * Math.sin(p.phase));
+          const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.6);
+          glow.addColorStop(0, `rgba(250, 232, 168, ${twinkle.toFixed(3)})`);
+          glow.addColorStop(0.5, `rgba(216, 181, 102, ${(twinkle * 0.45).toFixed(3)})`);
+          glow.addColorStop(1, 'rgba(216, 181, 102, 0)');
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(232, 200, 120, ${twinkle.toFixed(3)})`;
+          ctx.arc(p.x, p.y, p.r * 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = glow;
           ctx.fill();
         }
         rafId = window.requestAnimationFrame(drawParticles);

@@ -100,6 +100,26 @@ body {
   padding: 24px 20px 20px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
   overflow: hidden;
+  animation: frameEntrance 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.invitation-frame::before {
+  content: '';
+  position: absolute;
+  top: -15%;
+  left: 50%;
+  width: 120%;
+  height: 55%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(232, 195, 106, 0.14) 0%, transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+  animation: auraBreathe 6s ease-in-out infinite;
+}
+
+.invitation-frame > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* Corner Gold 4-Point Sparkles (top-right & bottom-left like reference) */
@@ -107,16 +127,19 @@ body {
   position: absolute;
   color: rgba(216, 181, 102, 0.62);
   pointer-events: none;
+  z-index: 2;
 }
 
 .corner-star--tr {
   top: 18px;
   right: 18px;
+  animation: starTwinkle 3.8s ease-in-out infinite;
 }
 
 .corner-star--bl {
   bottom: 18px;
   left: 18px;
+  animation: starTwinkle 3.8s ease-in-out 1.9s infinite;
 }
 
 /* Top Geometric Gold Motif */
@@ -128,6 +151,18 @@ body {
   color: var(--gold-primary);
   margin-bottom: 14px;
   opacity: 0.92;
+}
+
+.ornament-star {
+  animation: starTwinkle 4.4s ease-in-out infinite;
+}
+
+.ornament-star:last-child {
+  animation-delay: 2.2s;
+}
+
+.ornament-diamond-grid {
+  animation: diamondFloat 5s ease-in-out infinite;
 }
 
 /* Header & Religious Opening */
@@ -161,9 +196,21 @@ body {
   font-size: clamp(2.1rem, 8.6vw, 2.75rem);
   font-weight: 700;
   line-height: 1.25;
-  color: var(--gold-champagne);
-  text-shadow: 0 4px 18px rgba(216, 181, 102, 0.2);
+  background: linear-gradient(
+    110deg,
+    #d5af5a 18%,
+    #f9e8b2 45%,
+    #fff7dc 50%,
+    #f3da96 55%,
+    #d5af5a 82%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(216, 181, 102, 0.22));
   margin-bottom: 4px;
+  animation: goldShimmerText 5.5s ease-in-out infinite;
 }
 
 .english-subtitle {
@@ -198,6 +245,7 @@ body {
   color: var(--gold-primary);
   flex-shrink: 0;
   filter: drop-shadow(0 0 10px rgba(216, 181, 102, 0.35));
+  animation: heartBeat 2.8s ease-in-out infinite;
 }
 
 .invitation-message {
@@ -278,6 +326,13 @@ body {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+
+.countdown-box:hover {
+  border-color: rgba(236, 212, 150, 0.55);
+  background: rgba(216, 181, 102, 0.06);
+  transform: translateY(-2px);
 }
 
 .countdown-value {
@@ -286,6 +341,11 @@ body {
   line-height: 1.15;
   color: var(--gold-champagne);
   font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+
+.countdown-value.is-ticking {
+  animation: digitTick 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .countdown-unit {
@@ -359,9 +419,29 @@ body {
 
 /* Solid Brushed Gold Button */
 .action-btn--gold {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(90deg, #c79a44 0%, #dfc073 52%, #f2dd9d 100%);
   color: var(--text-dark);
   box-shadow: 0 8px 24px rgba(216, 181, 102, 0.22);
+}
+
+.action-btn--gold::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 253, 240, 0.45) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: btnShineSweep 4.6s ease-in-out 1.4s infinite;
 }
 
 .action-btn--gold:hover {
@@ -555,13 +635,179 @@ body {
   }
 }
 
+/* ==========================================================================
+   Luxury Choreographed Entrance & Micro-Animations
+   ========================================================================== */
+.anim-enter {
+  animation: fadeUpSoft 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-line {
+  transform-origin: center;
+  animation: lineExpand 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-d1 { animation-delay: 0.06s; }
+.anim-d2 { animation-delay: 0.14s; }
+.anim-d3 { animation-delay: 0.22s; }
+.anim-d4 { animation-delay: 0.30s; }
+.anim-d5 { animation-delay: 0.38s; }
+.anim-d6 { animation-delay: 0.46s; }
+.anim-d7 { animation-delay: 0.54s; }
+.anim-d8 { animation-delay: 0.62s; }
+.anim-d9 { animation-delay: 0.70s; }
+
+.main-heading.anim-enter {
+  animation:
+    fadeUpSoft 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both,
+    goldShimmerText 5.5s ease-in-out 0.95s infinite;
+}
+
+@keyframes frameEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeUpSoft {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lineExpand {
+  from {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes auraBreathe {
+  0%, 100% {
+    opacity: 0.75;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.92) rotate(0deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.1) rotate(12deg);
+  }
+}
+
+@keyframes diamondFloat {
+  0%, 100% {
+    opacity: 0.8;
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.06);
+  }
+}
+
+@keyframes goldShimmerText {
+  0%, 100% {
+    background-position: 100% 50%;
+  }
+  50% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes heartBeat {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 8px rgba(216, 181, 102, 0.35));
+  }
+  14% {
+    transform: scale(1.16);
+    filter: drop-shadow(0 0 15px rgba(236, 212, 150, 0.65));
+  }
+  28% {
+    transform: scale(1.02);
+  }
+  42% {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 13px rgba(236, 212, 150, 0.55));
+  }
+  58% {
+    transform: scale(1);
+  }
+}
+
+@keyframes digitTick {
+  0% {
+    transform: scale(1.14);
+    text-shadow: 0 0 14px rgba(236, 212, 150, 0.65);
+  }
+  100% {
+    transform: scale(1);
+    text-shadow: none;
+  }
+}
+
+@keyframes btnShineSweep {
+  0%, 62% {
+    left: -120%;
+  }
+  100% {
+    left: 165%;
+  }
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .ambient-canvas {
     display: none;
   }
 
+  .invitation-frame,
+  .invitation-frame::before,
+  .corner-star,
+  .ornament-star,
+  .ornament-diamond-grid,
+  .main-heading,
+  .heart-icon,
+  .countdown-value.is-ticking,
+  .action-btn--gold::after,
+  .anim-enter,
+  .anim-line {
+    animation: none !important;
+  }
+
+  .main-heading {
+    color: var(--gold-champagne);
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+  }
+
   .action-btn,
+  .countdown-box,
   .toast {
     transition: none;
     transform: none;
