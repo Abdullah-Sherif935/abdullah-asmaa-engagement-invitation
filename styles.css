@@ -201,10 +201,11 @@ body {
 }
 
 .invitation-message {
-  font-size: clamp(0.86rem, 3.2vw, 0.95rem);
-  line-height: 1.75;
+  font-size: clamp(0.83rem, 3vw, 0.92rem);
+  line-height: 1.72;
   color: var(--text-body);
-  max-width: 340px;
+  max-width: 360px;
+  text-wrap: balance;
 }
 
 /* Minimalist Gold Hairline Divider */
@@ -518,11 +519,11 @@ body {
 @media (min-width: 520px) {
   .page-wrapper {
     min-height: auto;
-    padding: 28px 18px;
+    padding: 16px 18px;
   }
 
   .invitation-frame {
-    padding: 34px 30px 28px;
+    padding: 26px 28px 22px;
     border-radius: 10px;
   }
 
