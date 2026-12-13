@@ -66,6 +66,208 @@ body {
   opacity: 0.35;
 }
 
+/* ==========================================================================
+   Luxury Tap-to-Open Royal Cover Overlay
+   ========================================================================== */
+.welcome-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(196, 152, 62, 0.2), transparent 62%),
+    rgba(6, 5, 4, 0.98);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.welcome-cover.is-closing {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.welcome-cover[hidden] {
+  display: none;
+}
+
+.welcome-cover__card {
+  position: relative;
+  width: 100%;
+  max-width: 424px;
+  min-height: min(520px, calc(100dvh - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 24px 30px;
+  border: 1px solid var(--gold-border);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse 80% 42% at 50% 18%, rgba(208, 165, 74, 0.22) 0%, transparent 72%),
+    linear-gradient(180deg, var(--bg-card-top) 0%, var(--bg-card-mid) 52%, var(--bg-card-bot) 100%);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  animation: frameEntrance 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cover-seal {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0 18px;
+  background: radial-gradient(circle, rgba(216, 181, 102, 0.16) 0%, rgba(216, 181, 102, 0.03) 70%);
+  border: 1px solid rgba(216, 181, 102, 0.42);
+  box-shadow: 0 0 32px rgba(216, 181, 102, 0.18);
+  animation: sealPulse 3.4s ease-in-out infinite;
+}
+
+.cover-title {
+  font-family: var(--font-ruqaa);
+  font-size: clamp(2.1rem, 8.5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  background: linear-gradient(110deg, #d5af5a 18%, #f9e8b2 45%, #fff7dc 50%, #f3da96 55%, #d5af5a 82%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 4px;
+  animation: goldShimmerText 5.5s ease-in-out infinite;
+}
+
+.cover-sub {
+  margin-bottom: 18px;
+}
+
+.cover-names {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: clamp(1.6rem, 6.4vw, 2rem);
+  font-weight: 700;
+  color: var(--text-bright);
+  margin-bottom: 30px;
+}
+
+.cover-actions {
+  width: 100%;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cover-btn {
+  min-height: 52px;
+  font-size: 1rem;
+}
+
+.cover-muted-link {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.cover-muted-link:hover,
+.cover-muted-link:focus-visible {
+  color: var(--gold-champagne);
+  outline: none;
+}
+
+/* ==========================================================================
+   Floating Gold Audio Control Button (Top-Left inside Invitation Frame)
+   ========================================================================== */
+.audio-toggle {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 10;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 181, 102, 0.42);
+  background: rgba(16, 14, 11, 0.78);
+  color: var(--gold-champagne);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.audio-toggle:hover {
+  border-color: var(--gold-champagne);
+  background: rgba(216, 181, 102, 0.14);
+  transform: scale(1.06);
+}
+
+.audio-toggle:focus-visible {
+  outline: 2px solid var(--gold-champagne);
+  outline-offset: 2px;
+}
+
+.audio-toggle.is-playing {
+  border-color: var(--gold-champagne);
+  box-shadow: 0 0 18px rgba(216, 181, 102, 0.28);
+}
+
+.audio-eq {
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2.5px;
+  height: 14px;
+}
+
+.audio-eq__bar {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gold-champagne);
+  transform-origin: bottom;
+}
+
+.audio-toggle.is-playing .audio-eq {
+  display: inline-flex;
+}
+
+.audio-toggle.is-playing .audio-muted-icon {
+  display: none;
+}
+
+.audio-toggle.is-playing .audio-eq__bar:nth-child(1) {
+  animation: eqBounce 0.9s ease-in-out infinite;
+}
+
+.audio-toggle.is-playing .audio-eq__bar:nth-child(2) {
+  animation: eqBounce 0.72s ease-in-out 0.18s infinite;
+}
+
+.audio-toggle.is-playing .audio-eq__bar:nth-child(3) {
+  animation: eqBounce 1.05s ease-in-out 0.34s infinite;
+}
+
 /* Outer Wrapper */
 .page-wrapper {
   position: relative;
@@ -779,12 +981,43 @@ body {
   }
 }
 
+/* Pause card entrance cascade until cover is opened */
+.invitation-frame.is-waiting,
+.invitation-frame.is-waiting .anim-enter,
+.invitation-frame.is-waiting .anim-line {
+  animation-play-state: paused;
+}
+
+@keyframes sealPulse {
+  0%, 100% {
+    box-shadow: 0 0 24px rgba(216, 181, 102, 0.14);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 38px rgba(236, 212, 150, 0.32);
+    transform: scale(1.03);
+  }
+}
+
+@keyframes eqBounce {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .ambient-canvas {
     display: none;
   }
 
+  .welcome-cover__card,
+  .cover-seal,
+  .cover-title,
+  .audio-eq__bar,
   .invitation-frame,
   .invitation-frame::before,
   .corner-star,
@@ -799,7 +1032,8 @@ body {
     animation: none !important;
   }
 
-  .main-heading {
+  .main-heading,
+  .cover-title {
     color: var(--gold-champagne);
     background: none;
     -webkit-background-clip: initial;
@@ -808,6 +1042,8 @@ body {
 
   .action-btn,
   .countdown-box,
+  .welcome-cover,
+  .audio-toggle,
   .toast {
     transition: none;
     transform: none;

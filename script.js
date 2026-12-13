@@ -83,6 +83,12 @@
      DOM References
      ======================================================================== */
   const els = {
+    invitationFrame: document.getElementById('invitationFrame'),
+    welcomeCover: document.getElementById('welcomeCover'),
+    openWithAudioBtn: document.getElementById('openWithAudioBtn'),
+    openMutedBtn: document.getElementById('openMutedBtn'),
+    bgAudio: document.getElementById('bgAudio'),
+    audioToggleBtn: document.getElementById('audioToggleBtn'),
     grid: document.getElementById('countdownGrid'),
     started: document.getElementById('countdownStarted'),
     startedTitle: document.getElementById('countdownStartedTitle'),
@@ -162,9 +168,145 @@
   updateCountdown();
   countdownIntervalId = window.setInterval(updateCountdown, 1000);
 
+  /* ========================================================================
+     Tap-to-Open Royal Cover & Smooth Audio Player (iOS & Android Friendly)
+     ======================================================================== */
+  const TARGET_VOLUME = 0.72;
+  let fadeIntervalId = null;
+  let wasPlayingBeforeHide = false;
+
+  if (els.invitationFrame && els.welcomeCover && !els.welcomeCover.hidden) {
+    els.invitationFrame.classList.add('is-waiting');
+  }
+
+  function syncAudioUi(isPlaying) {
+    if (!els.audioToggleBtn) return;
+    els.audioToggleBtn.classList.toggle('is-playing', isPlaying);
+    els.audioToggleBtn.setAttribute('aria-pressed', String(isPlaying));
+    els.audioToggleBtn.setAttribute('aria-label', isPlaying ? 'إيقاف الصوت' : 'تشغيل الصوت');
+  }
+
+  function fadeVolumeTo(target, durationMs, onDone) {
+    if (!els.bgAudio) return;
+    if (fadeIntervalId !== null) {
+      window.clearInterval(fadeIntervalId);
+      fadeIntervalId = null;
+    }
+
+    const startVol = els.bgAudio.volume;
+    const steps = Math.max(1, Math.round(durationMs / 40));
+    let currentStep = 0;
+
+    fadeIntervalId = window.setInterval(() => {
+      currentStep += 1;
+      const progress = Math.min(1, currentStep / steps);
+      const nextVol = startVol + (target - startVol) * progress;
+      try {
+        els.bgAudio.volume = Math.max(0, Math.min(1, nextVol));
+      } catch {
+        // iOS Safari ignores programmatic volume changes cleanly; playback still works
+      }
+      if (progress >= 1) {
+        window.clearInterval(fadeIntervalId);
+        fadeIntervalId = null;
+        if (typeof onDone === 'function') onDone();
+      }
+    }, 40);
+  }
+
+  function startAudio() {
+    if (!els.bgAudio) return;
+    try {
+      els.bgAudio.volume = 0.05;
+    } catch {
+      // Ignore on iOS Safari
+    }
+    const playPromise = els.bgAudio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          syncAudioUi(true);
+          fadeVolumeTo(TARGET_VOLUME, 1400);
+        })
+        .catch(() => {
+          syncAudioUi(false);
+        });
+    } else {
+      syncAudioUi(true);
+      fadeVolumeTo(TARGET_VOLUME, 1400);
+    }
+  }
+
+  function pauseAudio(immediate = false) {
+    if (!els.bgAudio) return;
+    if (immediate) {
+      if (fadeIntervalId !== null) {
+        window.clearInterval(fadeIntervalId);
+        fadeIntervalId = null;
+      }
+      els.bgAudio.pause();
+      syncAudioUi(false);
+      return;
+    }
+    fadeVolumeTo(0.02, 260, () => {
+      els.bgAudio.pause();
+      syncAudioUi(false);
+    });
+  }
+
+  function dismissCover(withSound) {
+    if (withSound) {
+      startAudio();
+    } else {
+      syncAudioUi(false);
+    }
+
+    if (els.invitationFrame) {
+      els.invitationFrame.classList.remove('is-waiting');
+    }
+
+    if (els.welcomeCover) {
+      els.welcomeCover.classList.add('is-closing');
+      window.setTimeout(() => {
+        els.welcomeCover.hidden = true;
+      }, 620);
+    }
+  }
+
+  if (els.openWithAudioBtn) {
+    els.openWithAudioBtn.addEventListener('click', () => dismissCover(true));
+  }
+
+  if (els.openMutedBtn) {
+    els.openMutedBtn.addEventListener('click', () => dismissCover(false));
+  }
+
+  if (els.audioToggleBtn) {
+    els.audioToggleBtn.addEventListener('click', () => {
+      if (!els.bgAudio) return;
+      if (els.bgAudio.paused) {
+        startAudio();
+      } else {
+        pauseAudio(false);
+      }
+    });
+  }
+
+  if (els.bgAudio) {
+    els.bgAudio.addEventListener('play', () => syncAudioUi(true));
+    els.bgAudio.addEventListener('pause', () => syncAudioUi(false));
+  }
+
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       updateCountdown();
+      if (wasPlayingBeforeHide && els.bgAudio && els.bgAudio.paused) {
+        wasPlayingBeforeHide = false;
+        startAudio();
+      }
+    } else if (els.bgAudio && !els.bgAudio.paused) {
+      wasPlayingBeforeHide = true;
+      pauseAudio(true);
     }
   });
 
